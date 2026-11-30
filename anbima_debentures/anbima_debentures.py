@@ -14,7 +14,6 @@ from io import StringIO
 
 import pandas as pd
 import requests
-from bizdays import Calendar
 from tqdm import tqdm
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +22,7 @@ PATH_BASES = os.path.join(BASE_DIR, "bases")
 PATH_CONSOLIDADO = os.path.join(PATH_BASES, "debentures_base")  # sem extensão
 
 URL = "https://www.anbima.com.br/informacoes/merc-sec-debentures/arqs/db"
-DIAS_UTEIS_JANELA = 6
+DIAS_JANELA = 10  # dias corridos olhados para trás
 
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -119,14 +118,14 @@ def main():
     os.makedirs(PATH_DIARIOS, exist_ok=True)
     os.makedirs(PATH_BASES, exist_ok=True)
 
-    cal = Calendar.load("ANBIMA")
     hoje = datetime.date.today()
-    inicio = cal.offset(hoje, -DIAS_UTEIS_JANELA)
-    datas = [inicio + datetime.timedelta(days=i) for i in range((hoje - inicio).days + 1)]
+    # Janela em dias corridos (~6 dias úteis). Feriados são tratados pelo
+    # retorno da ANBIMA (404/sem dados), sem depender de calendário.
+    datas = [hoje - datetime.timedelta(days=i) for i in range(DIAS_JANELA, -1, -1)]
 
     novos = []
     for dt_ref in tqdm(datas, desc="Baixando"):
-        if not cal.isbizday(dt_ref):
+        if dt_ref.weekday() >= 5:  # sábado/domingo
             continue
         arquivo = os.path.join(PATH_DIARIOS, f"{dt_ref.strftime('%y%m%d')}.parquet")
         if os.path.exists(arquivo):
