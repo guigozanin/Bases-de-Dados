@@ -1,0 +1,6 @@
+pandas>=2.2
+requests
+bizdays
+tqdm
+openpyxl>=3.1.5
+pyarrow
