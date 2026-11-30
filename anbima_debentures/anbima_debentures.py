@@ -119,7 +119,7 @@ def main():
     os.makedirs(PATH_DIARIOS, exist_ok=True)
     os.makedirs(PATH_BASES, exist_ok=True)
 
-    cal = Calendar.load("ANBIMA")
+    cal = Calendar.load(name="ANBIMA")
     hoje = datetime.date.today()
     inicio = cal.offset(hoje, -DIAS_UTEIS_JANELA)
     datas = [inicio + datetime.timedelta(days=i) for i in range((hoje - inicio).days + 1)]
