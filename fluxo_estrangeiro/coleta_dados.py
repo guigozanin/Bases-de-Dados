@@ -37,7 +37,22 @@ def coletar_dados_fluxo():
     tabelas = pd.read_html(StringIO(response.text))
     if not tabelas:
         raise ValueError("Nenhuma tabela encontrada na pagina de fluxo")
-    dados = tabelas[0]
+
+    def _normaliza(df):
+        df = df.copy()
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = [str(c[-1]).strip() for c in df.columns]
+        else:
+            df.columns = [str(c).strip() for c in df.columns]
+        return df
+
+    tabelas = [_normaliza(t) for t in tabelas]
+    dados = next((t for t in tabelas if "Data" in t.columns), None)
+    if dados is None:
+        raise KeyError(
+            "Nenhuma tabela com coluna 'Data'. Colunas por tabela: "
+            f"{[list(t.columns) for t in tabelas]}"
+        )
 
     expected_cols = ["Estrangeiro", "Inst. Financeira", "Pessoa fisica", "Institucional", "Outros"]
     alt_cols = {"Pessoa fisica": "Pessoa física"}
