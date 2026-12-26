@@ -34,7 +34,7 @@ def coletar_dados_fluxo():
     response = requests.get(url, headers=HEADERS, timeout=30)
     response.raise_for_status()
 
-    tabelas = pd.read_html(StringIO(response.text))
+    tabelas = pd.read_html(StringIO(response.text), attrs={"id": "flow"}, flavor="lxml")
     if not tabelas:
         raise ValueError("Nenhuma tabela encontrada na pagina de fluxo")
     dados = tabelas[0]
